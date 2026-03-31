@@ -1,0 +1,7 @@
+node_modules/
+auth_info/
+data/
+*.log
+wa-logs.txt
+mcp-logs.txt
+dist/
