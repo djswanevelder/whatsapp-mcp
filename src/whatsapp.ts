@@ -160,7 +160,24 @@ export async function startWhatsAppConnection(
           process.exit(1);
         }
       } else if (connection === "open") {
-        logger.info(`Connected as ${socket.user?.name}`);
+        logger.info(`Connected as ${socket.user?.name ?? socket.user?.id ?? "unknown"}`);
+
+        // Trigger app state resync to pull contacts and chat metadata
+        try {
+          logger.info("Requesting app state resync for contacts and chats...");
+          await socket.resyncAppState(["critical_unblock_low", "regular_high", "regular_low", "critical_block", "regular"], false);
+          logger.info("App state resync requested.");
+        } catch (resyncError: any) {
+          logger.warn(`App state resync failed (non-fatal): ${resyncError.message}`);
+        }
+
+        try {
+          await socket.cleanDirtyBits("account_sync");
+          await socket.cleanDirtyBits("groups");
+          logger.info("Dirty bits cleaned for account_sync and groups.");
+        } catch (cleanError: any) {
+          logger.warn(`Clean dirty bits failed (non-fatal): ${cleanError.message}`);
+        }
       }
     }
 

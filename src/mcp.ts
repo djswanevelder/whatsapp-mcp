@@ -277,6 +277,41 @@ export async function startMcpServer(
     },
   );
 
+  // Request history sync from WhatsApp
+  server.tool(
+    "sync_history",
+    {},
+    async () => {
+      mcpLogger.info("sync_history: requesting resync");
+      const socket = getCurrentSocket();
+      if (!socket) {
+        return { isError: true, content: [{ type: "text", text: "WhatsApp not connected." }] };
+      }
+
+      const results: string[] = [];
+
+      try {
+        await socket.resyncAppState(
+          ["critical_unblock_low", "regular_high", "regular_low", "critical_block", "regular"],
+          true,
+        );
+        results.push("App state resync requested (contacts, chats, settings).");
+      } catch (error: any) {
+        results.push(`App state resync failed: ${error.message}`);
+      }
+
+      try {
+        await socket.cleanDirtyBits("account_sync");
+        await socket.cleanDirtyBits("groups");
+        results.push("Dirty bits cleaned (account_sync, groups).");
+      } catch (error: any) {
+        results.push(`Clean dirty bits failed: ${error.message}`);
+      }
+
+      return { content: [{ type: "text", text: results.join("\n") }] };
+    },
+  );
+
   // DB schema resource
   server.resource("db_schema", "schema://whatsapp/main", async (uri) => {
     return {
