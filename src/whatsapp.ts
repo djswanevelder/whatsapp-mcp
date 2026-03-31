@@ -127,6 +127,7 @@ export async function startWhatsAppConnection(
     syncFullHistory: true,
     fireInitQueries: true,
     markOnlineOnConnect: false,
+    historySyncTimeout: 120,
   });
 
   // Update shared reference so MCP always uses the latest socket
