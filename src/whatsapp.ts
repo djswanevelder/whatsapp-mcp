@@ -29,6 +29,12 @@ const AUTH_DIR = process.env.WHATSAPP_MCP_DATA_DIR
 
 export type WhatsAppSocket = ReturnType<typeof makeWASocket>;
 
+// Shared mutable reference so MCP server always sees the latest socket
+let currentSocket: WhatsAppSocket | null = null;
+export function getCurrentSocket(): WhatsAppSocket | null {
+  return currentSocket;
+}
+
 function parseMessageForDatabase(message: WAMessage): DatabaseMessage | null {
   if (!message.message || !message.key || !message.key.remoteJid) {
     return null;
@@ -118,8 +124,10 @@ export async function startWhatsAppConnection(
       keys: makeCacheableSignalKeyStore(state.keys, logger),
     },
     generateHighQualityLinkPreview: true,
-    // Do NOT ignore group JIDs — we want group messages too
   });
+
+  // Update shared reference so MCP always uses the latest socket
+  currentSocket = socket;
 
   socket.ev.process(async (events) => {
     if (events["connection.update"]) {

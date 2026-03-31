@@ -1,6 +1,6 @@
 import { pino } from "pino";
 import { initializeDatabase } from "./database.ts";
-import { startWhatsAppConnection, type WhatsAppSocket } from "./whatsapp.ts";
+import { startWhatsAppConnection } from "./whatsapp.ts";
 import { startMcpServer } from "./mcp.ts";
 import path from "node:path";
 
@@ -19,14 +19,12 @@ const mcpLogger = pino(
 async function main(): Promise<void> {
   mcpLogger.info("Starting WhatsApp MCP Server...");
 
-  let whatsappSocket: WhatsAppSocket | null = null;
-
   try {
     mcpLogger.info("Initializing database...");
     initializeDatabase();
 
     mcpLogger.info("Connecting to WhatsApp...");
-    whatsappSocket = await startWhatsAppConnection(waLogger);
+    await startWhatsAppConnection(waLogger);
     mcpLogger.info("WhatsApp connection initiated.");
   } catch (error: any) {
     mcpLogger.fatal({ error }, "Failed during initialization");
@@ -35,7 +33,8 @@ async function main(): Promise<void> {
 
   try {
     mcpLogger.info("Starting MCP server...");
-    await startMcpServer(whatsappSocket, mcpLogger, waLogger);
+    // MCP server uses getCurrentSocket() — always gets the latest socket after reconnects
+    await startMcpServer(mcpLogger, waLogger);
     mcpLogger.info("MCP server running.");
   } catch (error: any) {
     mcpLogger.fatal({ error }, "Failed to start MCP server");

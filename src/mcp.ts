@@ -17,7 +17,7 @@ import {
   markChatRead,
 } from "./database.ts";
 
-import { sendWhatsAppMessage, type WhatsAppSocket } from "./whatsapp.ts";
+import { sendWhatsAppMessage, getCurrentSocket } from "./whatsapp.ts";
 
 function formatMessageForOutput(message: DatabaseMessage) {
   const senderDisplay = message.is_from_me
@@ -57,7 +57,6 @@ function formatChatForOutput(chat: DatabaseChat) {
 }
 
 export async function startMcpServer(
-  socket: WhatsAppSocket | null,
   mcpLogger: P.Logger,
   waLogger: P.Logger,
 ): Promise<void> {
@@ -229,6 +228,7 @@ export async function startMcpServer(
     },
     async ({ recipient, message }) => {
       mcpLogger.info(`send_message: to ${recipient}`);
+      const socket = getCurrentSocket();
       if (!socket) {
         return { isError: true, content: [{ type: "text", text: "WhatsApp not connected." }] };
       }
