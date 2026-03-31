@@ -124,6 +124,9 @@ export async function startWhatsAppConnection(
       keys: makeCacheableSignalKeyStore(state.keys, logger),
     },
     generateHighQualityLinkPreview: true,
+    syncFullHistory: true,
+    fireInitQueries: true,
+    markOnlineOnConnect: false,
   });
 
   // Update shared reference so MCP always uses the latest socket
